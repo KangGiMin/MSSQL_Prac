@@ -1,3 +1,5 @@
+import { procedureLessons } from "./procedures.mjs";
+
 const lesson = (
   id,
   title,
@@ -252,4 +254,5 @@ export const concepts = [
     "SELECT USER_NAME() AS 데이터베이스사용자,\n HAS_PERMS_BY_NAME('dbo.EMP','OBJECT','SELECT') AS 조회권한,\n HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CONTROL') AS DB관리권한;",
     "권한 관리의 원리는 학습할 수 있지만 서버 관리자 권한·로그인 생성·다른 DB 접근은 실습 사용자에게 허용하지 않습니다. GRANT 예: GRANT SELECT ON dbo.EMP TO [사용자]; REVOKE SELECT ON dbo.EMP FROM [사용자];",
   ),
+  ...procedureLessons,
 ];

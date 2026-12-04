@@ -366,9 +366,8 @@
   font-size: 12px;
 }
 .source-text pre {
-  font:
-    13px/2 "Malgun Gothic",
-    sans-serif;
+  font-family: inherit;
+  font-size: 14px;
   white-space: pre-wrap;
   color: #b3c7d3;
   margin-top: 25px;
@@ -451,7 +450,7 @@
   padding: 12px 14px;
   border-radius: 6px;
   font:
-    12px/1.8 Consolas,
+    13px/1.8 Consolas,
     "Malgun Gothic",
     monospace;
   color: #a2b7c3;
@@ -681,7 +680,7 @@
     height: 600px;
   }
   .source-text pre {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.9;
   }
   .source-footnote {
@@ -703,13 +702,8 @@
     color: var(--muted);
   }
   .history-list pre {
-    font-size: 12px;
     padding: 12px 14px;
     max-height: 128px;
-    font:
-      12px/1.8 Consolas,
-      "Malgun Gothic",
-      monospace;
     background: #12141c;
   }
   .history-list footer {

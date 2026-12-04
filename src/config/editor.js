@@ -19,7 +19,7 @@ export const sqlBlueTheme = [
 ];
 
 export const editorAppearance = EditorView.theme({
-  "&": { fontSize: "13px", backgroundColor: "var(--editor-bg)" },
+  "&": { fontSize: "14px", backgroundColor: "var(--editor-bg)" },
   ".cm-scroller": { fontFamily: 'Consolas, "SFMono-Regular", monospace' },
   ".cm-gutters": {
     backgroundColor: "var(--editor-bg)",

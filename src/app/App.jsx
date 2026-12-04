@@ -33,7 +33,10 @@ import { useQueryRunner } from "../hooks/useQueryRunner";
 import { api } from "../lib/api";
 import { lessons, sourceCoverage } from "../../shared/curriculum.mjs";
 import { databases, defaultDatabaseId } from "../../shared/databases.mjs";
-import { pickPracticeProblem } from "../../shared/practice-problems.mjs";
+import {
+  pickConceptPracticeProblem,
+  pickPracticeProblem,
+} from "../../shared/practice-problems.mjs";
 import {
   readPracticeSession,
   savePracticeSession,
@@ -75,6 +78,7 @@ export default function App() {
     databases.find((d) => d.id === defaultDatabaseId);
   const [pageSession] = useState(readPracticeSession);
   const [practiceMode, setPracticeMode] = useState(true);
+  const [practiceByConcept, setPracticeByConcept] = useState({});
   const [practiceByDatabase, setPracticeByDatabase] = useState(() =>
     Object.fromEntries(
       databases.map((db) => [
@@ -130,6 +134,9 @@ export default function App() {
       (item) =>
         item.id === lessonIds[database.id] && item.database === database.id,
     ) || lessons.find((item) => item.database === database.id);
+  const currentPractice = practiceMode
+    ? practiceByDatabase[database.id]
+    : practiceByConcept[lesson.id];
   const [archives, setArchives] = useState(readArchives);
   useEffect(() => subscribeArchives(() => setArchives(readArchives())), []);
   const storageProblem = [
@@ -154,6 +161,7 @@ export default function App() {
     [pdfTab, setPdfTab] = useState("exercises");
   const [saveTitle, setSaveTitle] = useState("");
   const editorRef = useRef(null);
+  const resultsRef = useRef(null);
   const query =
     typeof queries[database.id] === "string"
       ? queries[database.id]
@@ -212,14 +220,34 @@ export default function App() {
     refreshSchema();
     refreshHealth();
   });
+  useEffect(() => {
+    if (!runner.result || runner.running) return;
+    resultsRef.current?.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  }, [runner.result, runner.running]);
   const switchDatabase = (id) => {
     if (runner.running || resetting) return;
     setSelected(id);
     setPracticeMode(true);
     runner.clear();
   };
+  const chooseConceptPractice = (concept) => {
+    const problem = pickConceptPracticeProblem(
+      concept,
+      practiceByConcept[concept.id]?.id,
+    );
+    setPracticeByConcept((current) => ({ ...current, [concept.id]: problem }));
+  };
   const nextPracticeProblem = () => {
     if (runner.running || resetting) return;
+    if (!practiceMode) {
+      chooseConceptPractice(lesson);
+      return;
+    }
     setPracticeByDatabase((current) => ({
       ...current,
       [database.id]: pickPracticeProblem(database.id, current[database.id]?.id),
@@ -251,6 +279,7 @@ export default function App() {
     }
     const sql = lessonQuery(item, withAnswer);
     if (!replaceQuery(item.database, sql)) return;
+    if (!withAnswer && item.kind === "concept") chooseConceptPractice(item);
     setSelected(item.database);
     setLessonIds((current) => ({ ...current, [item.database]: item.id }));
     setPracticeMode(false);
@@ -472,10 +501,20 @@ export default function App() {
                     </button>
                   </div>
                 )}
-                {practiceMode && (
+                {currentPractice && (
                   <PracticeProblem
-                    problem={practiceByDatabase[database.id]}
+                    problem={currentPractice}
+                    conceptTitle={practiceMode ? undefined : lesson.title}
                     onNext={nextPracticeProblem}
+                    onLoad={
+                      practiceMode
+                        ? undefined
+                        : () =>
+                            replaceQuery(
+                              database.id,
+                              `-- ${currentPractice.title}\n${currentPractice.answer}`,
+                            )
+                    }
                     disabled={runner.running || resetting}
                   />
                 )}
@@ -527,6 +566,7 @@ export default function App() {
                       />
                     </Suspense>
                     <QueryResults
+                      ref={resultsRef}
                       result={runner.result}
                       running={runner.running}
                       canceling={runner.canceling}
@@ -577,6 +617,11 @@ export default function App() {
                 <LessonLibrary
                   key="learn"
                   lessons={lessons}
+                  initialCategory={
+                    !practiceMode && lesson.lecture
+                      ? lesson.category
+                      : undefined
+                  }
                   completed={completed}
                   onChoose={(item) => loadLesson(item)}
                   coverage={sourceCoverage}

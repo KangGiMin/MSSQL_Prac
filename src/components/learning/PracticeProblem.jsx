@@ -1,7 +1,13 @@
-import { ClipboardList, Shuffle } from "lucide-react";
+import { ClipboardList, Copy, Shuffle } from "lucide-react";
 import { practiceLabel } from "../database/labels";
 
-export default function PracticeProblem({ problem, onNext, disabled }) {
+export default function PracticeProblem({
+  problem,
+  conceptTitle,
+  onNext,
+  onLoad,
+  disabled,
+}) {
   return (
     <section
       className="practice-problem"
@@ -27,32 +33,54 @@ export default function PracticeProblem({ problem, onNext, disabled }) {
         <div className="lesson-database">
           실습 데이터 <span>{practiceLabel(problem.database)}</span>
         </div>
+        {conceptTitle && (
+          <div className="lesson-database">
+            학습 개념 <span>{conceptTitle}</span>
+          </div>
+        )}
         <h3 id="practice-problem-title">{problem.title}</h3>
         <ol>
           {problem.requirements.map((requirement) => (
             <li key={requirement}>{requirement}</li>
           ))}
         </ol>
-        <div className="practice-problem-tables">
-          사용할 테이블{" "}
-          {problem.tables.map((table) => (
-            <code key={table}>dbo.{table}</code>
-          ))}
-        </div>
+        {problem.tables.length > 0 && (
+          <div className="practice-problem-tables">
+            사용할 테이블{" "}
+            {problem.tables.map((table) => (
+              <code key={table}>dbo.{table}</code>
+            ))}
+          </div>
+        )}
         <div className="practice-problem-help">
           <details>
             <summary>힌트 보기</summary>
-            <p>{problem.hint}</p>
+            <ol className="practice-problem-hint">
+              {problem.hint.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
           </details>
           <details>
             <summary>정답 보기</summary>
             <p>같은 결과를 얻는 다른 SQL도 가능합니다.</p>
             <pre>{problem.answer}</pre>
+            {onLoad && (
+              <button
+                className="text-button"
+                disabled={disabled}
+                onClick={onLoad}
+              >
+                <Copy size={13} />
+                편집기에 불러오기
+              </button>
+            )}
           </details>
         </div>
         <p className="practice-problem-note">
           아래에 SQL을 작성하고 실행해 보세요. 문제를 바꿔도 작성한 SQL은
-          유지됩니다. 새로고침하면 새 문제와 빈 입력창으로 시작합니다.
+          유지됩니다.
+          {!conceptTitle && " 새로고침하면 새 문제와 빈 입력창으로 시작합니다."}
         </p>
       </div>
     </section>

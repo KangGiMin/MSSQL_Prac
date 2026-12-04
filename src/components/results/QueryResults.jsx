@@ -11,7 +11,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { downloadCsv, downloadJson } from "../../lib/export";
-export default function QueryResults({ result, running, canceling }) {
+export default function QueryResults({ result, running, canceling, ref }) {
   const [tab, setTab] = useState("results"),
     [index, setIndex] = useState(0),
     [page, setPage] = useState(0);
@@ -22,7 +22,7 @@ export default function QueryResults({ result, running, canceling }) {
   }, [result]);
   const recordset = result?.recordsets?.[index];
   return (
-    <section className="results-panel" aria-live="polite">
+    <section ref={ref} className="results-panel" aria-live="polite">
       <div className="results-toolbar">
         <div
           role="tablist"

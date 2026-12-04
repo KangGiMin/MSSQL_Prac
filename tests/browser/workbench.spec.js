@@ -45,6 +45,50 @@ test("selection execution sends only the selected statement", async ({
   expect((await request).postDataJSON().sql).toBe("SELECT 1;");
   await expect(page.locator(".result-table tbody td").nth(1)).toHaveText("1");
 });
+for (const { view, width, shortcut } of [
+  { view: "자유 실습", width: 1280 },
+  { view: "학습 로드맵", width: 1280, shortcut: "ControlOrMeta+Enter" },
+  { view: "PDF 문제집", width: 390, shortcut: "F5" },
+]) {
+  test(`scrolls to completed query results from ${view}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 500 });
+    await open(page);
+    if (view !== "자유 실습") {
+      if (width < 900)
+        await page.getByRole("button", { name: "메뉴 열기" }).click();
+      await page.locator(".nav-item").filter({ hasText: view }).click();
+      await page.locator(".lesson-card").first().click();
+      await expect(page.locator(".lesson-panel")).toBeVisible();
+    }
+
+    const toolbar = page.locator(".results-toolbar");
+    for (const { sql, output } of [
+      { sql: "SELECT 42 AS answer;", output: ".result-table tbody tr" },
+      { sql: "SELECT FROM;", output: ".query-error" },
+    ]) {
+      await edit(page, sql);
+      await page.locator(".editor-toolbar").evaluate((element) => {
+        element.scrollIntoView({ block: "center", behavior: "instant" });
+      });
+      await expect(toolbar).not.toBeInViewport();
+
+      if (shortcut) await page.locator(".cm-content").press(shortcut);
+      else await page.locator(".run-button").click();
+
+      await expect(page.locator(output)).toBeInViewport();
+      await expect
+        .poll(() =>
+          toolbar.evaluate(
+            (element) =>
+              element.getBoundingClientRect().top >=
+              document.querySelector(".topbar").getBoundingClientRect().bottom,
+          ),
+        )
+        .toBe(true);
+    }
+  });
+}
+
 test("disconnected shortcuts are blocked and reconnect reloads schema", async ({
   page,
 }) => {

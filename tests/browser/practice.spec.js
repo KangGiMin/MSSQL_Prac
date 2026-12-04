@@ -12,13 +12,15 @@ test("practice shows dataset-specific requirements and preserves SQL and each da
   await expect(editor).toBeVisible();
   const firstId = await problem.getAttribute("data-problem-id");
   const firstProblem = practiceProblems.find((item) => item.id === firstId);
-  await expect(problem.locator("ol li")).toHaveCount(
+  await expect(problem.locator(".practice-problem-body > ol > li")).toHaveCount(
     firstProblem.requirements.length,
   );
   await expect(problem.locator("pre")).toBeHidden();
   await editor.fill("SELECT 123 AS my_draft;");
   await problem.locator("summary").filter({ hasText: "힌트 보기" }).click();
-  await expect(problem).toContainText(firstProblem.hint);
+  await expect(problem.locator(".practice-problem-hint li")).toHaveText(
+    firstProblem.hint,
+  );
   await problem.locator("summary").filter({ hasText: "정답 보기" }).click();
   await expect(problem.locator("pre")).toHaveText(firstProblem.answer);
   await problem.getByRole("button", { name: "다른 문제" }).click();
@@ -41,17 +43,68 @@ test("practice shows dataset-specific requirements and preserves SQL and each da
   await expect(problem).toHaveAttribute("data-problem-id", nextId);
 });
 
-test("roadmap lessons retain their own instructions and switching to free practice restores a random problem", async ({
+test("roadmap concepts show matching random examples and preserve the regular free practice problem", async ({
   page,
 }) => {
   await page.goto("/");
+  const problem = page.locator(".practice-problem");
+  const editor = page.locator(".cm-content");
+  await expect(problem).toHaveAttribute("data-problem-id", /^practice-campus-/);
+  const freePracticeId = await problem.getAttribute("data-problem-id");
+
   await page.locator(".nav-item").filter({ hasText: "학습 로드맵" }).click();
-  const title = await page.locator(".lesson-card h3").first().textContent();
-  await page.locator(".lesson-card").first().click();
-  await expect(page.locator(".lesson-panel h3")).toHaveText(title);
-  await expect(page.locator(".practice-problem")).toHaveCount(0);
+  const conceptTitle = "GROUP BY, COUNT, HAVING";
+  const concept = page
+    .locator(".lesson-card")
+    .filter({ hasText: conceptTitle });
+  await concept.click();
+  await expect(page.locator(".lesson-panel h3")).toHaveText(conceptTitle);
+  await expect(problem).toContainText(conceptTitle);
+  await expect(problem).toHaveAttribute("data-database", "store");
+  await expect(problem).toHaveAttribute(
+    "data-problem-id",
+    /^practice-concept-group-/,
+  );
+  const first = await problem.getAttribute("data-problem-id");
+  const hintToggle = problem
+    .locator("summary")
+    .filter({ hasText: "힌트 보기" });
+  const hintSteps = problem.locator(".practice-problem-hint li");
+  await hintToggle.click();
+  await expect(hintSteps.filter({ hasText: "HAVING" })).toBeVisible();
+  const firstHint = await hintSteps.allTextContents();
+
+  await editor.fill("SELECT 123 AS my_draft;");
+  await problem.getByRole("button", { name: "다른 문제" }).click();
+  await expect(problem).not.toHaveAttribute("data-problem-id", first);
+  await expect(problem).toHaveAttribute(
+    "data-problem-id",
+    /^practice-concept-group-/,
+  );
+  await expect(editor).toHaveText("SELECT 123 AS my_draft;");
+  await expect(problem.locator("pre")).toBeHidden();
+  await expect(hintSteps.first()).toBeHidden();
+  await hintToggle.click();
+  await expect(hintSteps.filter({ hasText: "HAVING" })).toBeVisible();
+  expect(await hintSteps.allTextContents()).not.toEqual(firstHint);
+  await expect(problem.locator("pre")).toBeHidden();
+  await problem.locator("summary").filter({ hasText: "정답 보기" }).click();
+  await problem.getByRole("button", { name: "편집기에 불러오기" }).click();
+  await expect(editor).toContainText("GROUP BY");
+  await expect(editor).toContainText("HAVING");
+
+  const second = await problem.getAttribute("data-problem-id");
+  await page.getByRole("button", { name: "학습 목록 열기" }).click();
+  await concept.click();
+  await expect(problem).not.toHaveAttribute("data-problem-id", second);
+  await expect(problem).toHaveAttribute(
+    "data-problem-id",
+    /^practice-concept-group-/,
+  );
+
   await page.locator(".nav-item").filter({ hasText: "자유 실습" }).click();
-  await expect(page.locator(".practice-problem")).toBeVisible();
+  await page.locator(".database-card").nth(2).click();
+  await expect(problem).toHaveAttribute("data-problem-id", freePracticeId);
 });
 
 test("practice problems and expanded answers fit a narrow mobile screen", async ({
@@ -61,6 +114,10 @@ test("practice problems and expanded answers fit a narrow mobile screen", async 
   await page.goto("/");
   const problem = page.locator(".practice-problem");
   await expect(problem).toBeVisible();
+  await problem.locator("summary").filter({ hasText: "힌트 보기" }).click();
+  await expect(
+    problem.locator(".practice-problem-hint li").first(),
+  ).toBeVisible();
   await problem.locator("summary").filter({ hasText: "정답 보기" }).click();
   const bounds = await problem.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(0);

@@ -30,6 +30,8 @@ export default function LessonPanel({
         <button onClick={onBrowse}>문제 찾아보기</button>
       </aside>
     );
+  const { lecture } = lesson;
+  const answerLabel = lesson.kind === "concept" ? "예제 SQL" : "정답";
   return (
     <aside className="lesson-panel">
       <div className="lesson-panel-top">
@@ -60,7 +62,9 @@ export default function LessonPanel({
             ? `문제 ${lesson.number}`
             : lesson.kind === "advanced"
               ? "확장 실습"
-              : "기본 개념"}
+              : lecture
+                ? "강의 필기"
+                : "기본 개념"}
         </div>
         <h3>{lesson.title}</h3>
         <p className="lesson-description">{lesson.explanation}</p>
@@ -74,6 +78,44 @@ export default function LessonPanel({
               문제를 열 때 준비 SQL이 먼저 들어갑니다. 준비 부분을 실행한 뒤
               직접 답안을 작성해 보세요.
             </p>
+          </div>
+        )}
+        {lecture && (
+          <div className="lecture-notes">
+            <h4>단서</h4>
+            <ul>
+              {lecture.clues.map((question) => (
+                <li key={question}>{question}</li>
+              ))}
+            </ul>
+            <details key={lesson.id}>
+              <summary>강의 필기</summary>
+              <ul>
+                {lecture.notes.map(([time, note]) => (
+                  <li key={note}>
+                    {note} <span className="lecture-time">[{time}]</span>
+                  </li>
+                ))}
+              </ul>
+              {lecture.references.length > 0 && (
+                <ul
+                  className="lecture-references"
+                  aria-label="Microsoft Learn 참고 자료"
+                >
+                  {lecture.references.map(([label, url]) => (
+                    <li key={url}>
+                      <a href={url} target="_blank" rel="noreferrer">
+                        {label} <ArrowUpRight size={12} aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
+            <h4>요약</h4>
+            <p>{lecture.summary}</p>
+            <h4>강의 예제</h4>
+            <p>{lecture.practice}</p>
           </div>
         )}
         <div className={`caution-box ${lesson.correction ? "corrected" : ""}`}>
@@ -91,9 +133,13 @@ export default function LessonPanel({
           </div>
           <p>{lesson.caution}</p>
         </div>
-        <button className="answer-toggle" onClick={() => setAnswer((v) => !v)}>
+        <button
+          className="answer-toggle"
+          aria-expanded={answer}
+          onClick={() => setAnswer((v) => !v)}
+        >
           <Eye size={14} />
-          {answer ? "정답 접기" : "정답 보기"}
+          {answerLabel} {answer ? "접기" : "보기"}
           <ChevronRight size={14} className={answer ? "rotated" : ""} />
         </button>
         {answer && (

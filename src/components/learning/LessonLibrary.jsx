@@ -1,4 +1,5 @@
 import SegmentedTabs from "../common/SegmentedTabs";
+import { practiceLabel } from "../database/labels";
 import { useState } from "react";
 import {
   Search,
@@ -13,20 +14,29 @@ export default function LessonLibrary({
   completed,
   onChoose,
   kind = "concept",
+  initialCategory = "전체",
   coverage,
 }) {
   const [query, setQuery] = useState(""),
-    [category, setCategory] = useState("전체"),
+    [category, setCategory] = useState(initialCategory),
     [filter, setFilter] = useState(kind);
   const source = lessons.filter((l) => filter === "all" || l.kind === filter);
   const categories = ["전체", ...new Set(source.map((l) => l.category))];
-  const visible = source.filter(
-    (l) =>
-      (category === "전체" || l.category === category) &&
-      `${l.title} ${l.category} ${l.explanation} ${l.number || ""}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-  );
+  const search = query.trim().toLowerCase();
+  const visible = source.filter((lesson) => {
+    if (category !== "전체" && lesson.category !== category) return false;
+    const { title, explanation, number, caution, lecture } = lesson;
+    const content = [title, lesson.category, explanation, number];
+    if (lecture)
+      content.push(
+        caution,
+        ...lecture.clues,
+        ...lecture.notes.flat(),
+        lecture.summary,
+        lecture.practice,
+      );
+    return content.join(" ").toLowerCase().includes(search);
+  });
   return (
     <div className="library">
       <div className="library-controls">
@@ -100,12 +110,16 @@ export default function LessonLibrary({
               <p>{lesson.explanation}</p>
               <footer>
                 <span className="lesson-category">
-                  {lesson.category} · {lesson.level}
+                  {lesson.lecture
+                    ? practiceLabel(lesson.database)
+                    : `${lesson.category} · ${lesson.level}`}
                 </span>
                 <span>
                   {lesson.pages.length
                     ? `${coverage.matchesSource === false ? "이전 교재" : "원본"} ${lesson.pages[0]}–${lesson.pages[1]}쪽`
-                    : "추가 실습"}
+                    : lesson.lecture
+                      ? "강의 필기"
+                      : "추가 실습"}
                 </span>
                 {lesson.correction && (
                   <span className="correction-label">원본 정정</span>

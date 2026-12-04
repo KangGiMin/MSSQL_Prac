@@ -313,9 +313,16 @@
   line-height: 1.8;
   color: #b6becc;
 }
+.practice-problem-help .practice-problem-hint {
+  margin: 9px 0 0;
+  font-size: inherit;
+}
+.practice-problem-hint li + li {
+  margin-top: 4px;
+}
 .practice-problem-help pre {
   font:
-    12px/1.8 Consolas,
+    13px/1.8 Consolas,
     monospace;
   padding: 12px;
   border-radius: 5px;
@@ -502,6 +509,7 @@
   min-height: 245px;
   flex: 1;
   min-width: 0;
+  scroll-margin-block-start: 72px;
 }
 .results-toolbar {
   height: 41px;
@@ -601,12 +609,13 @@
 .result-table {
   width: 100%;
   border-collapse: collapse;
-  font:
-    12px Consolas,
-    "Malgun Gothic",
-    monospace;
+  font-family: inherit;
+  font-size: 12px;
   white-space: nowrap;
-  text-align: left;
+}
+.result-table th,
+.result-table td {
+  text-align: center;
 }
 .result-table th {
   font-weight: 500;
@@ -619,7 +628,6 @@
   z-index: 1;
   border-bottom: 1px solid #323d43;
   border-right: 1px solid #30303f;
-  text-align: left;
 }
 .result-table td {
   padding: 9px 14px;
@@ -641,11 +649,9 @@
   font-size: 11px;
   width: 33px;
   padding: 8px 12px;
-  text-align: right;
 }
 .result-table td.numeric {
   color: var(--accent-text);
-  text-align: right;
 }
 .null-value {
   color: #61727c;
@@ -663,10 +669,7 @@
   min-height: 220px;
   max-height: 370px;
   overflow: auto;
-  font:
-    12px Consolas,
-    "Malgun Gothic",
-    monospace;
+  font-size: 12px;
   color: #8b91a4;
   line-height: 1.9;
   flex: 1;
@@ -910,6 +913,64 @@
 .lesson-database span {
   color: #9ab1bf;
 }
+.lecture-notes {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 16px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lecture-notes h4,
+.lecture-notes summary {
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lecture-notes h4 {
+  margin: 14px 0 5px;
+}
+.lecture-notes h4:first-child {
+  margin-top: 0;
+}
+.lecture-notes ul {
+  list-style: disc;
+  margin: 5px 0 0;
+  padding-left: 18px;
+}
+.lecture-notes li + li {
+  margin-top: 5px;
+}
+.lecture-notes details {
+  border-block: 1px solid var(--border-strong);
+  margin-top: 14px;
+  padding: 9px 0;
+}
+.lecture-notes summary {
+  cursor: pointer;
+}
+.lecture-notes summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.lecture-notes .lecture-references {
+  list-style: none;
+  margin-top: 10px;
+  padding-left: 0;
+}
+.lecture-references a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lecture-references svg {
+  vertical-align: -2px;
+}
+.lecture-time {
+  color: var(--muted);
+  font-size: 11px;
+}
 .caution-box {
   margin: 18px 0 16px;
   border: 1px solid #57472b66;
@@ -974,7 +1035,7 @@
   overflow-wrap: anywhere;
   padding: 12px;
   font:
-    12px/1.9 Consolas,
+    13px/1.9 Consolas,
     "Malgun Gothic",
     monospace;
   color: var(--accent-text);

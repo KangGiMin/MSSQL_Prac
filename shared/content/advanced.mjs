@@ -66,15 +66,6 @@ export const advanced = [
     "CREATE VIEW는 배치의 첫 문장이어야 합니다. GO로 배치를 구분하세요.",
   ),
   item(
-    "procedure",
-    "저장 프로시저와 매개변수",
-    "프로그래밍",
-    "company",
-    "부서 번호를 받아 사원 목록을 반환하는 프로시저를 만듭니다.",
-    "CREATE OR ALTER PROCEDURE dbo.GetDeptEmployees @DeptNo INT\nAS\nBEGIN\n SET NOCOUNT ON;\n SELECT * FROM dbo.EMP WHERE DEPTNO=@DeptNo;\nEND;\nGO\nEXEC dbo.GetDeptEmployees @DeptNo=20;",
-    "매개변수를 사용하면 값을 SQL 문장에 직접 이어 붙일 필요가 없습니다.",
-  ),
-  item(
     "try-catch",
     "TRY CATCH와 XACT_ABORT",
     "TCL",
