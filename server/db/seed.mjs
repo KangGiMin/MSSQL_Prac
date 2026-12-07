@@ -54,11 +54,12 @@ export async function seedDatabase(id, { reset = false } = {}) {
             await created.close();
           }
         }
-        await master
-          .request()
-          .batch(
-            `ALTER DATABASE [${db.name}] SET TRUSTWORTHY OFF; ALTER DATABASE [${db.name}] SET DB_CHAINING OFF;`,
-          );
+        await master.request().batch(
+          `IF EXISTS (SELECT 1 FROM sys.databases WHERE name=N'${db.name}' AND is_trustworthy_on=1)
+  ALTER DATABASE [${db.name}] SET TRUSTWORTHY OFF;
+IF EXISTS (SELECT 1 FROM sys.databases WHERE name=N'${db.name}' AND is_db_chaining_on=1)
+  ALTER DATABASE [${db.name}] SET DB_CHAINING OFF;`,
+        );
       } finally {
         await master.close();
       }

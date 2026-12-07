@@ -5,6 +5,8 @@ export function httpError(message, status = 400, code) {
 export function describeError(error) {
   const number = error.number || error.originalError?.info?.number;
   const code = error.code || error.originalError?.code;
+  if (code === "ERR_DLOPEN_FAILED" && error.message?.includes("msnodesqlv8"))
+    return "Windows 인증용 SQL 드라이버(msnodesqlv8)를 불러올 수 없습니다. SQL 인증 계정으로 연결하려면 프로젝트의 .env에 SQL_AUTH=sql, SQL_USER, SQL_PASSWORD를 설정하세요.";
   if (code === "ECANCEL")
     return "실행 요청을 취소했습니다. 이미 커밋된 변경은 유지됩니다.";
   if (code === "ETIMEOUT")

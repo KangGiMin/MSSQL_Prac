@@ -3,8 +3,8 @@ import { spawn } from "node:child_process";
 import { watch, existsSync } from "node:fs";
 import { describeError } from "../server/services/errors.mjs";
 const childEnv = { ...process.env };
-const { setupDatabases } = await import("../server/db/seed.mjs");
 try {
+  const { setupDatabases } = await import("../server/db/seed.mjs");
   console.log("실습 DB 확인:", await setupDatabases());
 } catch (error) {
   console.error("DB 준비 실패:", describeError(error));
